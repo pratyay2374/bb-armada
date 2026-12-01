@@ -161,7 +161,7 @@ export function CaptainDialog({
         const kept = current.find((record) => record.threadId === threadId);
         return [
           ...current.filter((record) => record.threadId !== threadId),
-          { threadId, avatar, createdAt: kept?.createdAt ?? createdAt },
+          { ...kept, threadId, avatar, createdAt: kept?.createdAt ?? createdAt },
         ];
       });
       cache.update("parks_list", null, (current) =>

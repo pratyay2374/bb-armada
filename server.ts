@@ -10,6 +10,7 @@ import {
   moveCaptain,
   orderedCaptains,
 } from "./lib/captain-order";
+import { withPin } from "./lib/captain-pins";
 import { captainSlug, freshHome, homeOf } from "./lib/captain-home";
 import {
   adoptedInput,
@@ -332,6 +333,9 @@ export default async function plugin(bb: BbPluginApi) {
           avatar,
           createdAt: current?.createdAt ?? createdAt,
           ...(home === undefined ? {} : { home }),
+          ...(current?.pinnedAt === undefined
+            ? {}
+            : { pinnedAt: current.pinnedAt }),
         };
         await kv.set(captainKey(threadId), record);
         await kv.delete(parkKey(threadId));
@@ -357,6 +361,14 @@ export default async function plugin(bb: BbPluginApi) {
         if (current === null)
           throw new Error(`Thread ${threadId} is not a captain`);
         return saveCaptain({ ...current, avatar });
+      }),
+
+    captains_pin: ({ threadId, pinnedAt }) =>
+      queue(threadId, async () => {
+        const current = await findCaptain(threadId);
+        if (current === null)
+          throw new Error(`Thread ${threadId} is not a captain`);
+        return saveCaptain(withPin(current, pinnedAt));
       }),
 
     captains_remove: ({ threadId }) =>

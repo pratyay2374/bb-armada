@@ -46,6 +46,8 @@ export const captainRecordSchema = z.object({
   createdAt: z.string(),
   /** Absent on captains made before each had its own home; they use their project's. */
   home: homeSchema.optional(),
+  /** When the user pinned the captain, stamped by the client; absent when unpinned. */
+  pinnedAt: z.number().int().positive().optional(),
 });
 
 export type CaptainRecord = z.infer<typeof captainRecordSchema>;

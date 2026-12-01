@@ -27,7 +27,7 @@ const avatar = avatarSchema;
 const captain = { threadId, project: z.string().min(1).max(200) };
 const name = z.string().trim().min(1).max(80);
 /**
- * Park and adopt writes carry the time the user acted, stamped once by the
+ * Park, pin and adopt writes carry the time the user acted, stamped once by the
  * client, so the optimistic prediction and the stored record agree.
  */
 const time = z.number().int().positive();
@@ -92,6 +92,11 @@ export const rpcContract = defineRpcContract({
   },
   captains_update: {
     input: z.strictObject({ threadId, avatar }),
+    output: captainRecordSchema,
+  },
+  /** A null `pinnedAt` unpins. */
+  captains_pin: {
+    input: z.strictObject({ threadId, pinnedAt: time.nullable() }),
     output: captainRecordSchema,
   },
   captains_remove: { input: z.strictObject({ threadId }), output: z.null() },
