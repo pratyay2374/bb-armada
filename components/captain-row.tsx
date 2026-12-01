@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useProviderTooltip } from "@/hooks/use-provider-tooltip";
 import type { CaptainCounts, CaptainEntry } from "@/lib/model";
 import { STATUS } from "@/lib/status";
-import { FOCUS_RING } from "@/lib/styles";
+import { FOCUS_RING, HOVER_FADE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { Age } from "./age";
 import { CaptainTile } from "./captain-tile";
@@ -92,6 +92,7 @@ export function CaptainRow({
                     title={`${fold.open ? "Hide" : "Show"} active workers`}
                     className={cn(
                       "pointer-events-auto relative grid size-3 shrink-0 cursor-pointer place-items-center rounded text-foreground/35 transition-colors group-hover/row:text-foreground/50 before:absolute before:-inset-1.5 hover:text-foreground/75",
+                      HOVER_FADE,
                       FOCUS_RING,
                     )}
                     onClick={fold.onToggle}
@@ -109,7 +110,12 @@ export function CaptainRow({
                 )}
               </span>
               <span className="group/trailing relative flex min-w-5 shrink-0 items-center justify-end">
-                <span className="flex items-center group-hover/row:invisible group-focus-within/trailing:invisible">
+                <span
+                  className={cn(
+                    "flex items-center transition-opacity group-hover/row:opacity-0 group-focus-within/trailing:opacity-0",
+                    HOVER_FADE,
+                  )}
+                >
                   {shortcut ?? <Age at={entry.lastActivityAt} />}
                 </span>
                 {reorderHandle}

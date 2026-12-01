@@ -1,6 +1,13 @@
 export const FOCUS_RING =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+/**
+ * One timing for every hover change in a row, so its fill, text and controls
+ * arrive together. It eases out: a slow start reads as lag under the pointer.
+ */
+export const HOVER_FADE =
+  "duration-[120ms] ease-out motion-reduce:transition-none";
+
 const ROW_HOVER = "hover:bg-sidebar-accent/60";
 
 /** A clickable row in the side panel, on the panel's accent, not the sidebar's. */

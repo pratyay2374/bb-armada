@@ -1,7 +1,7 @@
 import type { DragEvent } from "react";
 
 import { FOLDER_NAME_MAX, type CaptainFolder } from "@/lib/captain-folders";
-import { FOCUS_RING } from "@/lib/styles";
+import { FOCUS_RING, HOVER_FADE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import type { Choice } from "./choice-list";
 import { Disclosure } from "./disclosure";
@@ -51,7 +51,8 @@ export function CaptainFolderHeading({
   return (
     <div
       className={cn(
-        "group/folder relative flex h-6 items-center rounded-md pr-1 pl-2 transition-colors",
+        "group/folder relative flex h-6 items-center rounded-md pr-1 pl-2 transition-[background-color]",
+        HOVER_FADE,
         dropping && "bg-sidebar-accent",
       )}
       onDragOver={onDragOver}
@@ -78,7 +79,12 @@ export function CaptainFolderHeading({
           )}
         >
           <Disclosure open={!folder.collapsed} />
-          <span className="min-w-0 truncate text-[12px] font-medium text-muted-foreground transition-colors group-hover/folder:text-foreground">
+          <span
+            className={cn(
+              "min-w-0 truncate text-[12px] font-medium text-muted-foreground transition-colors group-hover/folder:text-foreground",
+              HOVER_FADE,
+            )}
+          >
             {folder.name}
           </span>
           <span
@@ -103,7 +109,8 @@ export function CaptainFolderHeading({
           align="end"
           chevron={false}
           triggerClassName={cn(
-            "grid size-5 shrink-0 cursor-pointer place-items-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-focus-within/folder:opacity-100 group-hover/folder:opacity-100 aria-expanded:opacity-100",
+            "grid size-5 shrink-0 cursor-pointer place-items-center rounded text-muted-foreground opacity-0 transition-[opacity,color] hover:text-foreground group-focus-within/folder:opacity-100 group-hover/folder:opacity-100 aria-expanded:opacity-100",
+            HOVER_FADE,
             FOCUS_RING,
           )}
           panelClassName="w-36"

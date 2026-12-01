@@ -4,7 +4,7 @@ import type { DragEvent } from "react";
 import type { CaptainReorder } from "@/hooks/use-captain-reorder";
 import type { CaptainEntry, ThreadEntry } from "@/lib/model";
 import type { RunStart } from "@/lib/run-start";
-import { FOCUS_RING } from "@/lib/styles";
+import { FOCUS_RING, HOVER_FADE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { CaptainRow } from "./captain-row";
 import { CaptainWorkers } from "./captain-workers";
@@ -106,7 +106,8 @@ export function CaptainRows({
                   draggable={!reorder.pending}
                   aria-disabled={reorder.pending}
                   className={cn(
-                    "pointer-events-auto absolute inset-y-0 right-0 flex w-5 cursor-grab items-center justify-center rounded text-muted-foreground opacity-0 group-hover/row:opacity-100 hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
+                    "pointer-events-auto absolute inset-y-0 right-0 flex w-5 cursor-grab items-center justify-center rounded text-muted-foreground opacity-0 transition-[opacity,color] group-hover/row:opacity-100 hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
+                    HOVER_FADE,
                     FOCUS_RING,
                   )}
                   onDragStart={(event) => {

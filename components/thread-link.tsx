@@ -10,7 +10,7 @@ import {
 
 import { ROW_ANCHOR } from "@/hooks/use-arrow-key-rows";
 import { toActionTarget } from "@/lib/action-target";
-import { FOCUS_RING, threadRowFill } from "@/lib/styles";
+import { FOCUS_RING, HOVER_FADE, threadRowFill } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 import { RenameInput } from "./rename-input";
 
@@ -85,7 +85,8 @@ export function ThreadLink({
   return (
     <div
       className={cn(
-        "group/row relative rounded-md transition-colors",
+        "group/row relative rounded-md transition-[background-color]",
+        HOVER_FADE,
         threadRowFill(active),
         className,
       )}
