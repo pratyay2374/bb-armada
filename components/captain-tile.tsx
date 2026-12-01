@@ -32,7 +32,7 @@ function ProviderBadge({ providerId }: { providerId: string }) {
  * The one owner of avatar rendering: a decorative image in a rounded-square
  * tile. A logo avatar shows its custom image or project logo, whole and inset on white so a
  * dark or wide logo still reads; until the logo loads, or when the project
- * has none, it shows its face.
+ * has none, it shows its face. An emoji avatar shows its emoji.
  */
 export function CaptainTile({
   avatar,
@@ -54,7 +54,10 @@ export function CaptainTile({
   const logo =
     avatar.style === "logo" ? (avatar.image ?? projectLogo) : undefined;
   const showsLogo = avatar.style === "logo" && logo !== undefined;
-  const showInitials = !showsLogo && values?.avatarStyle === "initials";
+  const showInitials =
+    !showsLogo &&
+    avatar.style !== "emoji" &&
+    values?.avatarStyle === "initials";
   const initials =
     name
       .trim()
@@ -68,11 +71,23 @@ export function CaptainTile({
       className={cn(
         "relative block shrink-0 overflow-hidden",
         TILE[size],
-        showsLogo && "bg-white ring-1 ring-black/10 ring-inset",
+        (showsLogo || avatar.style === "emoji") &&
+          "bg-white ring-1 ring-black/10 ring-inset",
         className,
       )}
     >
-      {showInitials ? (
+      {avatar.style === "emoji" ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid size-full place-items-center leading-none",
+            size === "preview" ? "text-2xl" : "text-base",
+            providerId !== undefined && "pb-1 pr-1",
+          )}
+        >
+          {avatar.emoji}
+        </span>
+      ) : showInitials ? (
         <span
           aria-hidden="true"
           className={cn(

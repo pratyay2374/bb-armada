@@ -11,10 +11,12 @@ const avatarImageSchema = z
   .startsWith("data:image/svg+xml")
   .max(64 * 1024);
 
+const emojiSchema = z.string().min(1).max(16);
+
 /**
- * A seeded face, or a logo with an optional custom image.
- * A logo avatar keeps a seed
- * for the face it shows while the logo loads or when the project has none.
+ * A seeded face, a logo with an optional custom image, or an emoji.
+ * A logo avatar keeps a seed for the face it shows while the logo loads or
+ * when the project has none; an emoji keeps one so a reset brings its face back.
  */
 export const avatarSchema = z.discriminatedUnion("style", [
   z.strictObject({ style: z.literal("micah"), seed: seedSchema }),
@@ -22,6 +24,11 @@ export const avatarSchema = z.discriminatedUnion("style", [
     style: z.literal("logo"),
     seed: seedSchema,
     image: avatarImageSchema.optional(),
+  }),
+  z.strictObject({
+    style: z.literal("emoji"),
+    seed: seedSchema,
+    emoji: emojiSchema,
   }),
 ]);
 
@@ -45,9 +52,9 @@ export type CaptainRecord = z.infer<typeof captainRecordSchema>;
 
 /**
  * Stored records may predate avatars (a logo and colour) or carry a retired
- * style. A logo stays a logo; adventurer reads as Micah with the same seed; a
- * record without an avatar, or with an anime portrait, reads as Micah seeded
- * by its thread. The result is parsed again as a record, so one that still
+ * style. A logo or emoji stays as it is; adventurer reads as Micah with the
+ * same seed; a record without an avatar, or with an anime portrait, reads as
+ * Micah seeded by its thread. The result is parsed again as a record, so one that still
  * does not fit is skipped here instead of failing the list's output check.
  */
 const storedCaptainSchema = captainRecordSchema
@@ -60,23 +67,33 @@ const storedCaptainSchema = captainRecordSchema
           image: avatarImageSchema.optional(),
         }),
         z.object({ style: z.literal("anime") }),
+        z.object({
+          style: z.literal("emoji"),
+          seed: seedSchema,
+          emoji: emojiSchema,
+        }),
       ])
       .optional(),
   })
   .transform(({ avatar, ...record }) => ({
     ...record,
-    avatar: {
-      style: avatar?.style === "logo" ? avatar.style : ("micah" as const),
-      ...(avatar?.style === "logo"
-        ? {
-            ...(avatar.image === undefined ? {} : { image: avatar.image }),
-          }
-        : {}),
-      seed:
-        avatar !== undefined && "seed" in avatar
-          ? avatar.seed
-          : record.threadId.slice(0, SEED_MAX),
-    },
+    avatar:
+      avatar?.style === "emoji"
+        ? avatar
+        : {
+            style: avatar?.style === "logo" ? avatar.style : ("micah" as const),
+            ...(avatar?.style === "logo"
+              ? {
+                  ...(avatar.image === undefined
+                    ? {}
+                    : { image: avatar.image }),
+                }
+              : {}),
+            seed:
+              avatar !== undefined && "seed" in avatar
+                ? avatar.seed
+                : record.threadId.slice(0, SEED_MAX),
+          },
   }))
   .pipe(captainRecordSchema);
 

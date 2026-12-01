@@ -36,6 +36,36 @@ import { CaptainTile } from "./captain-tile";
 import { Dropdown } from "./dropdown";
 import { ProjectLogo } from "./project-logo";
 
+const EMOJIS = [
+  "🧭",
+  "⚓",
+  "🚀",
+  "🏴‍☠️",
+  "🌊",
+  "⚡",
+  "🔥",
+  "🌟",
+  "🦊",
+  "🐙",
+  "🐳",
+  "🦁",
+  "🐼",
+  "🐸",
+  "🦉",
+  "🐝",
+  "🦄",
+  "🐢",
+  "🐧",
+  "🦈",
+  "🍀",
+  "🎯",
+  "🛠️",
+  "👑",
+] as const;
+
+const emojiOf = (avatar: Avatar) =>
+  avatar.style === "emoji" ? avatar.emoji : null;
+
 export type CaptainDialogState =
   | { kind: "create" }
   | { kind: "adopt"; thread: PluginSidebarThread }
@@ -203,11 +233,13 @@ export function CaptainDialog({
   const avatarChanged =
     state.kind === "edit" &&
     (avatar.style !== state.record.avatar.style ||
-      avatar.seed !== state.record.avatar.seed);
+      avatar.seed !== state.record.avatar.seed ||
+      emojiOf(avatar) !== emojiOf(state.record.avatar));
   const captainProjectId =
     state.kind === "create" ? projectId : state.thread.projectId;
   const projectLogo = useProjectLogos()[captainProjectId];
   const usesLogo = avatar.style === "logo";
+  const usesEmoji = avatar.style === "emoji";
   const editedProject =
     state.kind === "edit"
       ? projects.find((candidate) => candidate.id === state.thread.projectId)
@@ -374,53 +406,97 @@ export function CaptainDialog({
           <DialogTitle>{copy.title}</DialogTitle>
           <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-3 rounded-lg bg-accent/50 p-3">
-          <button
-            type="button"
-            aria-label="New avatar"
-            title="New avatar"
-            onClick={() => setAvatar(randomAvatar())}
-            className={cn(
-              "group/avatar relative shrink-0 cursor-pointer rounded-[10px]",
-              FOCUS_RING,
-            )}
-          >
-            <CaptainTile
-              avatar={avatar}
-              name={name}
-              projectId={captainProjectId}
-              size="preview"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -right-1.5 -bottom-1.5 grid size-5 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-sm transition-colors group-hover/avatar:text-foreground"
-            >
-              <Icon name="RotateCcw" className="size-3" />
-            </span>
-          </button>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {name}
-          </span>
-          {projectLogo === undefined ? null : (
+        <div className="flex flex-col gap-3 rounded-lg bg-accent/50 p-3">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-pressed={usesLogo}
-              onClick={() =>
-                setAvatar({
-                  style: usesLogo ? "micah" : "logo",
-                  seed: avatar.seed,
-                })
-              }
+              aria-label="New avatar"
+              title="New avatar"
+              onClick={() => setAvatar(randomAvatar())}
               className={cn(
-                "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground",
+                "group/avatar relative shrink-0 cursor-pointer rounded-[10px]",
                 FOCUS_RING,
               )}
             >
-              <ProjectLogo src={projectLogo} />
-              Use project logo
-              {usesLogo ? <Icon name="Check" className="size-3" /> : null}
+              <CaptainTile
+                avatar={avatar}
+                name={name}
+                projectId={captainProjectId}
+                size="preview"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -right-1.5 -bottom-1.5 grid size-5 place-items-center rounded-full border border-border bg-popover text-muted-foreground shadow-sm transition-colors group-hover/avatar:text-foreground"
+              >
+                <Icon name="RotateCcw" className="size-3" />
+              </span>
             </button>
-          )}
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">
+              {name}
+            </span>
+            {projectLogo === undefined ? null : (
+              <button
+                type="button"
+                aria-pressed={usesLogo}
+                onClick={() =>
+                  setAvatar({
+                    style: usesLogo ? "micah" : "logo",
+                    seed: avatar.seed,
+                  })
+                }
+                className={cn(
+                  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground",
+                  FOCUS_RING,
+                )}
+              >
+                <ProjectLogo src={projectLogo} />
+                Use project logo
+                {usesLogo ? <Icon name="Check" className="size-3" /> : null}
+              </button>
+            )}
+            <button
+              type="button"
+              aria-pressed={usesEmoji}
+              aria-label="Use an emoji"
+              title="Use an emoji"
+              onClick={() =>
+                setAvatar(
+                  usesEmoji
+                    ? { style: "micah", seed: avatar.seed }
+                    : { style: "emoji", seed: avatar.seed, emoji: EMOJIS[0] },
+                )
+              }
+              className={cn(
+                "-ml-1.5 grid size-7 shrink-0 cursor-pointer place-items-center rounded-md border border-border text-sm grayscale hover:grayscale-0 aria-pressed:bg-background aria-pressed:grayscale-0",
+                FOCUS_RING,
+              )}
+            >
+              🙂
+            </button>
+          </div>
+          {avatar.style === "emoji" ? (
+            <div
+              role="radiogroup"
+              aria-label="Emoji"
+              className="grid grid-cols-8 gap-1"
+            >
+              {EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  role="radio"
+                  aria-checked={avatar.emoji === emoji}
+                  onClick={() => setAvatar({ ...avatar, emoji })}
+                  className={cn(
+                    "grid aspect-square cursor-pointer place-items-center rounded-md text-lg leading-none hover:bg-background aria-checked:bg-background aria-checked:ring-1 aria-checked:ring-border",
+                    FOCUS_RING,
+                  )}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
         <Field label="Name" htmlFor={nameId}>
           <input
