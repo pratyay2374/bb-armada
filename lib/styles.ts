@@ -1,3 +1,5 @@
+import type { EmojiBackground } from "./captains";
+
 export const FOCUS_RING =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -60,6 +62,22 @@ export const TILE = {
     badgeIcon: "size-[11px]",
   },
 } as const;
+
+/** The tile under an emoji. The tints stay the same in both themes, as the faces' do. */
+export const EMOJI_BACKGROUND = {
+  white: "bg-white ring-1 ring-black/10 ring-inset",
+  gray: "bg-[#e4e4e7] ring-1 ring-black/10 ring-inset",
+  black: "bg-[#18181b] ring-1 ring-white/15 ring-inset",
+  pink: "bg-[#ffd5dc] ring-1 ring-black/10 ring-inset",
+  orange: "bg-[#ffdfbf] ring-1 ring-black/10 ring-inset",
+  amber: "bg-[#fde9a8] ring-1 ring-black/10 ring-inset",
+  green: "bg-[#c1f4c5] ring-1 ring-black/10 ring-inset",
+  teal: "bg-[#b5ece2] ring-1 ring-black/10 ring-inset",
+  sky: "bg-[#b6e3f4] ring-1 ring-black/10 ring-inset",
+  indigo: "bg-[#d1d4f9] ring-1 ring-black/10 ring-inset",
+  violet: "bg-[#c0aede] ring-1 ring-black/10 ring-inset",
+  none: "",
+} as const satisfies Record<EmojiBackground, string>;
 
 export const LOGO_BADGE = "size-3.5 rounded-[4px]";
 

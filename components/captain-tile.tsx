@@ -7,7 +7,7 @@ import {
 import { useProjectLogos } from "@/hooks/use-project-logos";
 import { avatarDataUri } from "@/lib/avatar";
 import type { Avatar } from "@/lib/captains";
-import { TILE } from "@/lib/styles";
+import { EMOJI_BACKGROUND, TILE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 function ProviderBadge({
@@ -41,7 +41,8 @@ function ProviderBadge({
  * The one owner of avatar rendering: a decorative image in a rounded-square
  * tile. A logo avatar shows its custom image or project logo, whole and inset on white so a
  * dark or wide logo still reads; until the logo loads, or when the project
- * has none, it shows its face. An emoji avatar shows its emoji.
+ * has none, it shows its face. An emoji avatar shows its emoji on the
+ * background picked for it.
  */
 export function CaptainTile({
   avatar,
@@ -80,8 +81,9 @@ export function CaptainTile({
       className={cn(
         "relative block shrink-0 overflow-hidden",
         TILE[size].tile,
-        (showsLogo || avatar.style === "emoji") &&
-          "bg-white ring-1 ring-black/10 ring-inset",
+        showsLogo && "bg-white ring-1 ring-black/10 ring-inset",
+        avatar.style === "emoji" &&
+          EMOJI_BACKGROUND[avatar.background ?? "white"],
         className,
       )}
     >

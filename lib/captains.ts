@@ -13,6 +13,26 @@ const avatarImageSchema = z
 
 const emojiSchema = z.string().min(1).max(16);
 
+/** What an emoji sits on; `none` leaves the tile clear. */
+export const EMOJI_BACKGROUNDS = [
+  "white",
+  "gray",
+  "black",
+  "pink",
+  "orange",
+  "amber",
+  "green",
+  "teal",
+  "sky",
+  "indigo",
+  "violet",
+  "none",
+] as const;
+
+export type EmojiBackground = (typeof EMOJI_BACKGROUNDS)[number];
+
+const emojiBackgroundSchema = z.enum(EMOJI_BACKGROUNDS);
+
 /**
  * A seeded face, a logo with an optional custom image, or an emoji.
  * A logo avatar keeps a seed for the face it shows while the logo loads or
@@ -29,6 +49,8 @@ export const avatarSchema = z.discriminatedUnion("style", [
     style: z.literal("emoji"),
     seed: seedSchema,
     emoji: emojiSchema,
+    /** Absent means white. */
+    background: emojiBackgroundSchema.optional(),
   }),
 ]);
 
@@ -73,6 +95,7 @@ const storedCaptainSchema = captainRecordSchema
           style: z.literal("emoji"),
           seed: seedSchema,
           emoji: emojiSchema,
+          background: emojiBackgroundSchema.optional().catch(undefined),
         }),
       ])
       .optional(),

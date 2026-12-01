@@ -26,45 +26,42 @@ import { useProjectLogos } from "@/hooks/use-project-logos";
 import { randomAvatar } from "@/lib/avatar";
 import { INSTRUCTIONS_MAX } from "@/lib/captain-instructions";
 import { captainTitle } from "@/lib/captain-text";
-import type { Avatar, CaptainRecord } from "@/lib/captains";
+import {
+  EMOJI_BACKGROUNDS,
+  type Avatar,
+  type CaptainRecord,
+  type EmojiBackground,
+} from "@/lib/captains";
 import { rpcContract } from "@/lib/rpc";
 import { parseAutoCompact } from "@/lib/settings";
-import { FOCUS_RING } from "@/lib/styles";
+import { EMOJI_BACKGROUND, FOCUS_RING } from "@/lib/styles";
 import { toastFailure } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { CaptainTile } from "./captain-tile";
 import { Dropdown } from "./dropdown";
+import { EmojiPickerButton } from "./emoji-picker";
 import { ProjectLogo } from "./project-logo";
 
-const EMOJIS = [
-  "🧭",
-  "⚓",
-  "🚀",
-  "🏴‍☠️",
-  "🌊",
-  "⚡",
-  "🔥",
-  "🌟",
-  "🦊",
-  "🐙",
-  "🐳",
-  "🦁",
-  "🐼",
-  "🐸",
-  "🦉",
-  "🐝",
-  "🦄",
-  "🐢",
-  "🐧",
-  "🦈",
-  "🍀",
-  "🎯",
-  "🛠️",
-  "👑",
-] as const;
-
+/** What makes two avatars the same to a save, beyond their style and seed. */
 const emojiOf = (avatar: Avatar) =>
-  avatar.style === "emoji" ? avatar.emoji : null;
+  avatar.style === "emoji"
+    ? `${avatar.emoji} ${avatar.background ?? "white"}`
+    : null;
+
+const SWATCH_LABEL: Record<EmojiBackground, string> = {
+  white: "White",
+  gray: "Gray",
+  black: "Black",
+  pink: "Pink",
+  orange: "Orange",
+  amber: "Amber",
+  green: "Green",
+  teal: "Teal",
+  sky: "Sky",
+  indigo: "Indigo",
+  violet: "Violet",
+  none: "No background",
+};
 
 export type CaptainDialogState =
   | { kind: "create" }
@@ -244,7 +241,6 @@ export function CaptainDialog({
     state.kind === "create" ? projectId : state.thread.projectId;
   const projectLogo = useProjectLogos()[captainProjectId];
   const usesLogo = avatar.style === "logo";
-  const usesEmoji = avatar.style === "emoji";
   const editedProject =
     state.kind === "edit"
       ? projects.find((candidate) => candidate.id === state.thread.projectId)
@@ -398,11 +394,11 @@ export function CaptainDialog({
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
       <DialogContent
         className="max-w-sm"
-        // Escape inside the project list closes the list, not the dialog.
+        // Escape inside the project list or the emoji picker closes that, not the dialog.
         onEscapeKeyDown={(event) => {
           if (
             event.target instanceof Element &&
-            event.target.closest("[role=listbox]")
+            event.target.closest("[role=listbox], [data-emoji-picker]")
           )
             event.preventDefault();
         }}
@@ -412,7 +408,7 @@ export function CaptainDialog({
           <DialogDescription>{copy.description}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 rounded-lg bg-accent/50 p-3">
-          <div className="flex items-center gap-3">
+          <div className="relative flex items-center gap-3">
             <button
               type="button"
               aria-label="New avatar"
@@ -459,46 +455,51 @@ export function CaptainDialog({
                 {usesLogo ? <Icon name="Check" className="size-3" /> : null}
               </button>
             )}
-            <button
-              type="button"
-              aria-pressed={usesEmoji}
-              aria-label="Use an emoji"
-              title="Use an emoji"
-              onClick={() =>
-                setAvatar(
-                  usesEmoji
-                    ? { style: "micah", seed: avatar.seed }
-                    : { style: "emoji", seed: avatar.seed, emoji: EMOJIS[0] },
-                )
+            <EmojiPickerButton
+              inUse={avatar.style === "emoji"}
+              onPick={(emoji) =>
+                setAvatar({
+                  style: "emoji",
+                  seed: avatar.seed,
+                  emoji,
+                  ...(avatar.style === "emoji" &&
+                  avatar.background !== undefined
+                    ? { background: avatar.background }
+                    : {}),
+                })
               }
-              className={cn(
-                "-ml-1.5 grid size-7 shrink-0 cursor-pointer place-items-center rounded-md border border-border text-sm grayscale hover:grayscale-0 aria-pressed:bg-background aria-pressed:grayscale-0",
-                FOCUS_RING,
-              )}
-            >
-              🙂
-            </button>
+            />
           </div>
           {avatar.style === "emoji" ? (
             <div
               role="radiogroup"
-              aria-label="Emoji"
-              className="grid grid-cols-8 gap-1"
+              aria-label="Emoji background"
+              className="flex justify-between"
             >
-              {EMOJIS.map((emoji) => (
+              {EMOJI_BACKGROUNDS.map((background) => (
                 <button
-                  key={emoji}
+                  key={background}
                   type="button"
                   role="radio"
-                  aria-checked={avatar.emoji === emoji}
-                  onClick={() => setAvatar({ ...avatar, emoji })}
+                  aria-checked={(avatar.background ?? "white") === background}
+                  aria-label={SWATCH_LABEL[background]}
+                  title={SWATCH_LABEL[background]}
+                  onClick={() =>
+                    setAvatar({
+                      style: "emoji",
+                      seed: avatar.seed,
+                      emoji: avatar.emoji,
+                      ...(background === "white" ? {} : { background }),
+                    })
+                  }
                   className={cn(
-                    "grid aspect-square cursor-pointer place-items-center rounded-md text-lg leading-none hover:bg-background aria-checked:bg-background aria-checked:ring-1 aria-checked:ring-border",
+                    "size-5 cursor-pointer rounded-full outline-offset-2 outline-foreground/70 aria-checked:outline-2",
+                    background === "none"
+                      ? "border border-dashed border-muted-foreground/60 bg-[linear-gradient(135deg,transparent_46%,currentColor_46%,currentColor_54%,transparent_54%)] text-muted-foreground/60"
+                      : EMOJI_BACKGROUND[background],
                     FOCUS_RING,
                   )}
-                >
-                  {emoji}
-                </button>
+                />
               ))}
             </div>
           ) : null}
