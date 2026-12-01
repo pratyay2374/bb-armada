@@ -62,7 +62,7 @@ export function captainItems(actions: {
             )
               ? [{ id: NO_FOLDER, label: "No folder" }]
               : []),
-            { id: NEW_FOLDER, label: "New folder…", icon: "FolderPlus" },
+            { id: NEW_FOLDER, label: "New folder…" },
           ],
         },
         run: ({ value }) => {
