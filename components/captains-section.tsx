@@ -19,7 +19,9 @@ import {
   parseCaptainFilter,
   resolveCaptainFilter,
 } from "@/lib/captain-filter";
+import { useCaptainPreviews } from "@/hooks/use-captain-previews";
 import { useRunStarts } from "@/hooks/use-run-starts";
+import { splitPinned, withPin } from "@/lib/captain-pins";
 import type { CaptainEntry, ThreadEntry } from "@/lib/model";
 import { parseBooleanMap } from "@/lib/storage";
 import { moveCaptain } from "@/lib/captain-order";
@@ -32,6 +34,7 @@ import { CaptainRow } from "./captain-row";
 import { CaptainWorkers } from "./captain-workers";
 import { CaptainFilters } from "./captain-filters";
 import { captainItems } from "./menu-items";
+import { PinnedCaptains } from "./pinned-captains";
 import { Note, SectionHeader } from "./section";
 import type { OpenThread } from "./thread-link";
 
@@ -39,7 +42,10 @@ const isActiveWorker = (entry: ThreadEntry) =>
   entry.captain !== null &&
   (entry.status === "working" || entry.status === "needs-you");
 
-/** Every captain, one row each, with its active workers folded under it. */
+/**
+ * Pinned captains as tiles, every other captain one row each, with its active
+ * workers folded under it.
+ */
 export function CaptainsSection({
   status,
   captains: allCaptains,
@@ -65,6 +71,8 @@ export function CaptainsSection({
   );
   const filter = resolveCaptainFilter(allCaptains, storedFilter);
   const captains = filterCaptains(allCaptains, filter);
+  const { pinned, rest } = splitPinned(captains);
+  const previews = useCaptainPreviews(rest.map((entry) => entry.thread));
   const activeWorkers = useMemo(() => threads.filter(isActiveWorker), [threads]);
   const runStarts = useRunStarts(activeWorkers);
   const workersOf = useMemo(() => {
@@ -89,6 +97,17 @@ export function CaptainsSection({
       );
       cache.update("parks_list", null, (current) =>
         current.filter((park) => park.threadId !== threadId),
+      );
+    },
+  });
+  const pin = experimental_useRpcMutation({
+    contract: rpcContract,
+    method: "captains_pin",
+    optimistic: ({ threadId, pinnedAt }, cache) => {
+      cache.update("captains_list", null, (current) =>
+        current.map((record) =>
+          record.threadId === threadId ? withPin(record, pinnedAt) : record,
+        ),
       );
     },
   });
@@ -119,12 +138,12 @@ export function CaptainsSection({
   }, [captains, reorder.isPending]);
 
   const move = (threadId: string, beforeThreadId: string | null) => {
-    const index = captains.findIndex((entry) => entry.thread.id === threadId);
+    const index = rest.findIndex((entry) => entry.thread.id === threadId);
     if (
       reorder.isPending ||
       index < 0 ||
       threadId === beforeThreadId ||
-      (captains[index + 1]?.thread.id ?? null) === beforeThreadId
+      (rest[index + 1]?.thread.id ?? null) === beforeThreadId
     )
       return;
     void reorder
@@ -133,6 +152,32 @@ export function CaptainsSection({
         toastFailure("Could not save captain order", cause),
       );
   };
+
+  const itemsOf = (entry: CaptainEntry) =>
+    captainItems({
+      pinned: entry.record.pinnedAt !== undefined,
+      togglePin: () =>
+        pin
+          .mutate({
+            threadId: entry.thread.id,
+            pinnedAt: entry.record.pinnedAt === undefined ? Date.now() : null,
+          })
+          .catch((cause: unknown) =>
+            toastFailure("Could not pin the captain", cause),
+          ),
+      edit: () =>
+        onDialog({
+          kind: "edit",
+          thread: entry.thread,
+          record: entry.record,
+        }),
+      remove: () =>
+        remove
+          .mutate({ threadId: entry.thread.id })
+          .catch((cause: unknown) =>
+            toastFailure("Could not remove the captain", cause),
+          ),
+    });
 
   const isAfter = (event: DragEvent<HTMLLIElement>) => {
     const row = event.currentTarget.firstElementChild ?? event.currentTarget;
@@ -168,6 +213,14 @@ export function CaptainsSection({
         }
       />
       <div>
+        {pinned.length === 0 ? null : (
+          <PinnedCaptains
+            captains={pinned}
+            activeThreadId={activeThreadId}
+            itemsOf={itemsOf}
+            onOpen={onOpen}
+          />
+        )}
         {status === "loading" ? (
           <Note>Loading captains…</Note>
         ) : status === "error" ? (
@@ -178,9 +231,9 @@ export function CaptainsSection({
               ? "Start a captain to run a project from one chat."
               : "No captains in this project."}
           </Note>
-        ) : (
+        ) : rest.length === 0 ? null : (
           <ul aria-label="Captains" className="m-0 flex flex-col gap-px p-0">
-            {captains.map((entry, index) => {
+            {rest.map((entry, index) => {
               const workers = workersOf.get(entry.thread.id) ?? [];
               const open =
                 folds[entry.thread.id] ??
@@ -215,7 +268,7 @@ export function CaptainsSection({
                   if (drag === null) return;
                   event.preventDefault();
                   const beforeThreadId = isAfter(event)
-                    ? (captains[index + 1]?.thread.id ?? null)
+                    ? (rest[index + 1]?.thread.id ?? null)
                     : entry.thread.id;
                   move(drag.threadId, beforeThreadId);
                   setDrag(null);
@@ -224,20 +277,8 @@ export function CaptainsSection({
                 <CaptainRow
                   entry={entry}
                   active={entry.thread.id === activeThreadId}
-                  inline={captainItems({
-                    edit: () =>
-                      onDialog({
-                        kind: "edit",
-                        thread: entry.thread,
-                        record: entry.record,
-                      }),
-                    remove: () =>
-                      remove
-                        .mutate({ threadId: entry.thread.id })
-                        .catch((cause: unknown) =>
-                          toastFailure("Could not remove the captain", cause),
-                        ),
-                  })}
+                  preview={previews.get(entry.thread.id)}
+                  inline={itemsOf(entry)}
                   onOpen={onOpen}
                   fold={
                     workers.length === 0
@@ -256,7 +297,7 @@ export function CaptainsSection({
                       draggable={!reorder.isPending}
                       aria-disabled={reorder.isPending}
                       className={cn(
-                      "pointer-events-auto relative flex size-5 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground opacity-40 hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
+                      "pointer-events-auto relative flex size-5 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground opacity-0 group-hover/row:opacity-40 hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
                         FOCUS_RING,
                       )}
                       onDragStart={(event) => {
@@ -287,17 +328,17 @@ export function CaptainsSection({
                           keyboardHandle.current = event.currentTarget;
                           move(
                             entry.thread.id,
-                            captains[index - 1]?.thread.id ?? null,
+                            rest[index - 1]?.thread.id ?? null,
                           );
                         }
                         if (
                           event.key === "ArrowDown" &&
-                          index < captains.length - 1
+                          index < rest.length - 1
                         ) {
                           keyboardHandle.current = event.currentTarget;
                           move(
                             entry.thread.id,
-                            captains[index + 2]?.thread.id ?? null,
+                            rest[index + 2]?.thread.id ?? null,
                           );
                         }
                       }}

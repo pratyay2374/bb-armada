@@ -113,7 +113,7 @@ export function ThreadLink({
             setRenaming(true);
           }}
           className={cn(
-            "absolute inset-0 cursor-pointer select-none rounded-md",
+            "absolute inset-0 cursor-pointer select-none rounded-[inherit]",
             FOCUS_RING,
           )}
         />

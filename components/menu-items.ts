@@ -19,10 +19,21 @@ export function makeCaptainItem(
 }
 
 export function captainItems(actions: {
+  pinned: boolean;
+  togglePin: () => void;
   edit: () => void;
   remove: () => void;
 }): PluginThreadActionsInlineItem[] {
   return [
+    {
+      key: "pin-captain",
+      group: GROUPS.organize,
+      action: {
+        label: actions.pinned ? "Unpin captain" : "Pin captain",
+        icon: actions.pinned ? "PinOff" : "Pin",
+        run: actions.togglePin,
+      },
+    },
     {
       key: "edit-captain",
       group: GROUPS.organize,

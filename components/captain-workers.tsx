@@ -37,7 +37,7 @@ export function CaptainWorkers({
               thread={entry.thread}
               active={entry.thread.id === activeThreadId}
               onOpen={onOpen}
-              className="flex h-7 items-center gap-2 pr-4 pl-[46px]"
+              className="flex h-7 items-center gap-2 pr-4 pl-[58px]"
             >
               {({ title }) => (
                 <span className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-2">
