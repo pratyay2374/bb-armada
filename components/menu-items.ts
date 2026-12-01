@@ -5,6 +5,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 
 import type { ParkActions } from "@/hooks/use-park-actions";
+import type { CaptainFolder } from "@/lib/captain-folders";
 import { snoozePresets } from "@/lib/lifecycle";
 import type { CaptainEntry, ThreadEntry } from "@/lib/model";
 
@@ -18,9 +19,18 @@ export function makeCaptainItem(
   };
 }
 
+const NO_FOLDER = "no-folder";
+const NEW_FOLDER = "new-folder";
+
 export function captainItems(actions: {
   pinned: boolean;
   togglePin: () => void;
+  /** The folders to pick from, and the one the captain is in now, if any. */
+  folders: readonly CaptainFolder[];
+  currentFolderId: string | null;
+  moveToFolder: (folderId: string | null) => void;
+  /** Makes a folder and moves the captain into it. */
+  moveToNewFolder: () => void;
   edit: () => void;
   remove: () => void;
 }): PluginThreadActionsInlineItem[] {
@@ -32,6 +42,37 @@ export function captainItems(actions: {
         label: actions.pinned ? "Unpin captain" : "Pin captain",
         icon: actions.pinned ? "PinOff" : "Pin",
         run: actions.togglePin,
+      },
+    },
+    {
+      key: "move-to-folder",
+      group: GROUPS.organize,
+      action: {
+        label: "Move to folder",
+        icon: "Folder",
+        choices: {
+          items: [
+            ...actions.folders.map((folder) => ({
+              id: folder.id,
+              label: folder.name,
+              selected: folder.id === actions.currentFolderId,
+            })),
+            ...(actions.folders.some(
+              (folder) => folder.id === actions.currentFolderId,
+            )
+              ? [{ id: NO_FOLDER, label: "No folder" }]
+              : []),
+            { id: NEW_FOLDER, label: "New folder…", icon: "FolderPlus" },
+          ],
+        },
+        run: ({ value }) => {
+          if (value === NEW_FOLDER) actions.moveToNewFolder();
+          else if (value === NO_FOLDER) actions.moveToFolder(null);
+          else {
+            const folder = actions.folders.find(({ id }) => id === value);
+            if (folder !== undefined) actions.moveToFolder(folder.id);
+          }
+        },
       },
     },
     {
