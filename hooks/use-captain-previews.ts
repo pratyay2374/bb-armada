@@ -8,7 +8,7 @@ type PreviewRead = { stamp: number; text: string };
 const oneLine = (preview: string) =>
   preview
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[*_`~]+|^\s*(?:#+|>|[-+])\s+/gm, "")
+    .replace(/[*`~]+|^\s*(?:#+|>|[-+])\s+/gm, "")
     .replace(/\s+/g, " ")
     .trim();
 
