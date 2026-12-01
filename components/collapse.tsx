@@ -24,7 +24,7 @@ export function Collapse({
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
-      <div className="min-h-0 overflow-y-clip">{children}</div>
+      <div className="min-h-0 min-w-0 overflow-y-clip">{children}</div>
     </div>
   );
 }
