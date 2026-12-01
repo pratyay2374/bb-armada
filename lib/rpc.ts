@@ -1,6 +1,7 @@
 import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 
+import { captainFolderSchema, folderNameSchema } from "./captain-folders";
 import { captainHomeSchema } from "./captain-home";
 import { INSTRUCTIONS_MAX } from "./captain-instructions";
 import {
@@ -16,6 +17,7 @@ import {
 import { parkRecordSchema } from "./lifecycle";
 
 export const CAPTAINS_TAG = "captains";
+export const FOLDERS_TAG = "folders";
 export const PARKS_TAG = "parks";
 export const HOMES_TAG = "homes";
 export const LOGOS_TAG = "logos";
@@ -99,11 +101,37 @@ export const rpcContract = defineRpcContract({
     input: z.strictObject({ threadId, pinnedAt: time.nullable() }),
     output: captainRecordSchema,
   },
+  /** A null `folderId` ungroups; an id that names no folder is rejected. */
+  captains_move: {
+    input: z.strictObject({ threadId, folderId: idSchema.nullable() }),
+    output: captainRecordSchema,
+  },
   captains_remove: { input: z.strictObject({ threadId }), output: z.null() },
   captains_reorder: {
     input: z.strictObject({ threadId, beforeThreadId: threadId.nullable() }),
     output: z.null(),
   },
+
+  folders_list: {
+    input: z.null(),
+    output: z.array(captainFolderSchema),
+    tags: () => [FOLDERS_TAG],
+  },
+  /** The client picks the id, so the move that follows can name it at once. */
+  folders_create: {
+    input: z.strictObject({ id: idSchema, name: folderNameSchema }),
+    output: captainFolderSchema,
+  },
+  folders_update: {
+    input: z.strictObject({
+      id: idSchema,
+      name: folderNameSchema.optional(),
+      collapsed: z.boolean().optional(),
+    }),
+    output: captainFolderSchema,
+  },
+  /** Ungroups the folder's captains; none is removed. */
+  folders_delete: { input: z.strictObject({ id: idSchema }), output: z.null() },
 
   parks_list: {
     input: z.null(),

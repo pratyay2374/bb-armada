@@ -48,6 +48,8 @@ export const captainRecordSchema = z.object({
   home: homeSchema.optional(),
   /** When the user pinned the captain, stamped by the client; absent when unpinned. */
   pinnedAt: z.number().int().positive().optional(),
+  /** The folder the captain is grouped in; one that no longer exists reads as ungrouped. */
+  folderId: idSchema.optional(),
 });
 
 export type CaptainRecord = z.infer<typeof captainRecordSchema>;

@@ -10,6 +10,15 @@ import {
   moveCaptain,
   orderedCaptains,
 } from "./lib/captain-order";
+import {
+  CAPTAIN_FOLDERS_KEY,
+  addFolder,
+  parseStoredFolders,
+  removeFolder,
+  updateFolder,
+  withFolder,
+  type CaptainFolder,
+} from "./lib/captain-folders";
 import { withPin } from "./lib/captain-pins";
 import { captainSlug, freshHome, homeOf } from "./lib/captain-home";
 import {
@@ -44,6 +53,7 @@ import { createLogoReader } from "./lib/project-logos";
 import { createPullRequestReader } from "./lib/pull-request-search";
 import {
   CAPTAINS_TAG,
+  FOLDERS_TAG,
   HOMES_TAG,
   LOGOS_TAG,
   PARKS_TAG,
@@ -142,6 +152,19 @@ export default async function plugin(bb: BbPluginApi) {
     ]);
     const order = captainOrderSchema.safeParse(raw);
     return orderedCaptains(records, order.success ? order.data : []);
+  };
+
+  const listedFolders = async (): Promise<CaptainFolder[]> => {
+    const raw = await kv.get<unknown>(CAPTAIN_FOLDERS_KEY);
+    const folders = parseStoredFolders(raw);
+    if (raw !== undefined && (!Array.isArray(raw) || folders.length < raw.length))
+      bb.log.warn("skipping unreadable captain folders");
+    return folders;
+  };
+
+  const saveFolders = async (folders: readonly CaptainFolder[]) => {
+    await kv.set(CAPTAIN_FOLDERS_KEY, folders);
+    bb.rpc.experimental_invalidate([FOLDERS_TAG]);
   };
 
   const homeOfCaptain = async (captain: {
@@ -336,6 +359,9 @@ export default async function plugin(bb: BbPluginApi) {
           ...(current?.pinnedAt === undefined
             ? {}
             : { pinnedAt: current.pinnedAt }),
+          ...(current?.folderId === undefined
+            ? {}
+            : { folderId: current.folderId }),
         };
         await kv.set(captainKey(threadId), record);
         await kv.delete(parkKey(threadId));
@@ -371,11 +397,61 @@ export default async function plugin(bb: BbPluginApi) {
         return saveCaptain(withPin(current, pinnedAt));
       }),
 
+    captains_move: ({ threadId, folderId }) =>
+      queue(threadId, async () => {
+        const current = await findCaptain(threadId);
+        if (current === null)
+          throw new Error(`Thread ${threadId} is not a captain`);
+        if (
+          folderId !== null &&
+          !(await listedFolders()).some(({ id }) => id === folderId)
+        )
+          throw new Error(`Folder ${folderId} does not exist`);
+        return saveCaptain(withFolder(current, folderId));
+      }),
+
     captains_remove: ({ threadId }) =>
       queue(threadId, async () => {
         await kv.delete(captainKey(threadId));
         await kv.delete(parkKey(threadId));
         bb.rpc.experimental_invalidate([CAPTAINS_TAG, PARKS_TAG]);
+        return null;
+      }),
+
+    folders_list: listedFolders,
+
+    folders_create: ({ id, name }) =>
+      queue(CAPTAIN_FOLDERS_KEY, async () => {
+        const folders = await listedFolders();
+        const created = { id, name, collapsed: false };
+        await saveFolders(addFolder(folders, created));
+        return folders.find((folder) => folder.id === id) ?? created;
+      }),
+
+    folders_update: ({ id, ...change }) =>
+      queue(CAPTAIN_FOLDERS_KEY, async () => {
+        const updated = updateFolder(await listedFolders(), id, change);
+        const folder = updated.find((candidate) => candidate.id === id);
+        if (folder === undefined) throw new Error(`Folder ${id} does not exist`);
+        await saveFolders(updated);
+        return folder;
+      }),
+
+    folders_delete: ({ id }) =>
+      queue(CAPTAIN_FOLDERS_KEY, async () => {
+        await saveFolders(removeFolder(await listedFolders(), id));
+        const members = (await captainRecords()).filter(
+          (record) => record.folderId === id,
+        );
+        await Promise.all(
+          members.map(({ threadId }) =>
+            queue(threadId, async () => {
+              const current = await findCaptain(threadId);
+              if (current?.folderId === id)
+                await saveCaptain(withFolder(current, null));
+            }),
+          ),
+        );
         return null;
       }),
 
