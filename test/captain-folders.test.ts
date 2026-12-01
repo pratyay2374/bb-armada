@@ -109,10 +109,6 @@ describe("withFolder", () => {
   it("moves a captain to another folder", () => {
     expect(withFolder(withFolder(record, "x"), "y").folderId).toBe("y");
   });
-
-  it("leaves a pin alone", () => {
-    expect(withFolder({ ...record, pinnedAt: 5 }, "x").pinnedAt).toBe(5);
-  });
 });
 
 describe("withoutFolder", () => {

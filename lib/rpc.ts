@@ -10,10 +10,7 @@ import {
   homeSchema,
   idSchema,
 } from "./captains";
-import {
-  crewPullRequestsSchema,
-  PULL_REQUEST_URL,
-} from "./crew-pull-requests";
+import { crewPullRequestsSchema, PULL_REQUEST_URL } from "./crew-pull-requests";
 import { parkRecordSchema } from "./lifecycle";
 
 export const CAPTAINS_TAG = "captains";
@@ -29,7 +26,7 @@ const avatar = avatarSchema;
 const captain = { threadId, project: z.string().min(1).max(200) };
 const name = z.string().trim().min(1).max(80);
 /**
- * Park, pin and adopt writes carry the time the user acted, stamped once by the
+ * Park and adopt writes carry the time the user acted, stamped once by the
  * client, so the optimistic prediction and the stored record agree.
  */
 const time = z.number().int().positive();
@@ -94,11 +91,6 @@ export const rpcContract = defineRpcContract({
   },
   captains_update: {
     input: z.strictObject({ threadId, avatar }),
-    output: captainRecordSchema,
-  },
-  /** A null `pinnedAt` unpins. */
-  captains_pin: {
-    input: z.strictObject({ threadId, pinnedAt: time.nullable() }),
     output: captainRecordSchema,
   },
   /** A null `folderId` ungroups; an id that names no folder is rejected. */

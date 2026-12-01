@@ -24,7 +24,7 @@ import {
   type CaptainFolder,
 } from "@/lib/captain-folders";
 import type { PlacementList } from "@/lib/captain-placement";
-import { splitPinned, withPin } from "@/lib/captain-pins";
+import { splitPinned } from "@/lib/captain-pins";
 import type { CaptainEntry, ThreadEntry } from "@/lib/model";
 import { parseBooleanMap } from "@/lib/storage";
 import { rpcContract } from "@/lib/rpc";
@@ -133,17 +133,6 @@ export function CaptainsSection({
       );
     },
   });
-  const pin = experimental_useRpcMutation({
-    contract: rpcContract,
-    method: "captains_pin",
-    optimistic: ({ threadId, pinnedAt }, cache) => {
-      cache.update("captains_list", null, (current) =>
-        current.map((record) =>
-          record.threadId === threadId ? withPin(record, pinnedAt) : record,
-        ),
-      );
-    },
-  });
   const reorder = useCaptainReorder(lists, folderActions, rest);
   /** From the header, a new folder holds no captain yet, so a project filter would hide it. */
   const startFolder = (withThreadId?: string) => {
@@ -154,21 +143,11 @@ export function CaptainsSection({
 
   const itemsOf = (entry: CaptainEntry) =>
     captainItems({
-      pinned: entry.record.pinnedAt !== undefined,
       folders,
       currentFolderId: entry.record.folderId ?? null,
       moveToFolder: (folderId) =>
         folderActions.moveCaptain(entry.thread.id, folderId),
       moveToNewFolder: () => startFolder(entry.thread.id),
-      togglePin: () =>
-        pin
-          .mutate({
-            threadId: entry.thread.id,
-            pinnedAt: entry.record.pinnedAt === undefined ? Date.now() : null,
-          })
-          .catch((cause: unknown) =>
-            toastFailure("Could not pin the captain", cause),
-          ),
       edit: () =>
         onDialog({
           kind: "edit",

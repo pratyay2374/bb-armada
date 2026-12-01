@@ -19,7 +19,7 @@ import {
   withFolder,
   type CaptainFolder,
 } from "./lib/captain-folders";
-import { withPin } from "./lib/captain-pins";
+import { recordPins } from "./lib/captain-pins";
 import { captainSlug, freshHome, homeOf } from "./lib/captain-home";
 import {
   adoptedInput,
@@ -114,6 +114,30 @@ async function migrateLegacyCaptains(bb: BbPluginApi): Promise<void> {
   await kv.delete(LEGACY_CAPTAINS_KEY);
 }
 
+/**
+ * Moves pins kept on captain records onto bb's thread pin. A record keeps its
+ * pin until bb has taken it, so a failed move is tried again on the next start.
+ */
+async function migrateRecordPins(bb: BbPluginApi): Promise<void> {
+  const { kv } = bb.storage;
+  const keys = await kv.list(CAPTAIN_KEY_PREFIX);
+  const stored = await Promise.all(keys.map((key) => kv.get<unknown>(key)));
+  for (const { threadId } of recordPins(stored)) {
+    try {
+      await bb.sdk.threads.pin({ threadId });
+    } catch (cause) {
+      bb.log.warn(
+        `could not move the pin of captain ${threadId} to its thread: ${messageOf(cause)}`,
+      );
+      continue;
+    }
+    const record = parseStoredCaptain(
+      await kv.get<unknown>(captainKey(threadId)),
+    );
+    if (record !== null) await kv.set(captainKey(threadId), record);
+  }
+}
+
 export default async function plugin(bb: BbPluginApi) {
   await assertArmadaSkillAssets();
   const { kv } = bb.storage;
@@ -122,6 +146,13 @@ export default async function plugin(bb: BbPluginApi) {
   } catch (cause) {
     bb.log.error(
       `could not move captains out of the old key, will retry on the next start: ${messageOf(cause)}`,
+    );
+  }
+  try {
+    await migrateRecordPins(bb);
+  } catch (cause) {
+    bb.log.error(
+      `could not move captain pins to their threads, will retry on the next start: ${messageOf(cause)}`,
     );
   }
   const queue = queueByKey();
@@ -157,7 +188,10 @@ export default async function plugin(bb: BbPluginApi) {
   const listedFolders = async (): Promise<CaptainFolder[]> => {
     const raw = await kv.get<unknown>(CAPTAIN_FOLDERS_KEY);
     const folders = parseStoredFolders(raw);
-    if (raw !== undefined && (!Array.isArray(raw) || folders.length < raw.length))
+    if (
+      raw !== undefined &&
+      (!Array.isArray(raw) || folders.length < raw.length)
+    )
       bb.log.warn("skipping unreadable captain folders");
     return folders;
   };
@@ -356,9 +390,6 @@ export default async function plugin(bb: BbPluginApi) {
           avatar,
           createdAt: current?.createdAt ?? createdAt,
           ...(home === undefined ? {} : { home }),
-          ...(current?.pinnedAt === undefined
-            ? {}
-            : { pinnedAt: current.pinnedAt }),
           ...(current?.folderId === undefined
             ? {}
             : { folderId: current.folderId }),
@@ -387,14 +418,6 @@ export default async function plugin(bb: BbPluginApi) {
         if (current === null)
           throw new Error(`Thread ${threadId} is not a captain`);
         return saveCaptain({ ...current, avatar });
-      }),
-
-    captains_pin: ({ threadId, pinnedAt }) =>
-      queue(threadId, async () => {
-        const current = await findCaptain(threadId);
-        if (current === null)
-          throw new Error(`Thread ${threadId} is not a captain`);
-        return saveCaptain(withPin(current, pinnedAt));
       }),
 
     captains_move: ({ threadId, folderId }) =>
@@ -432,7 +455,8 @@ export default async function plugin(bb: BbPluginApi) {
       queue(CAPTAIN_FOLDERS_KEY, async () => {
         const updated = updateFolder(await listedFolders(), id, change);
         const folder = updated.find((candidate) => candidate.id === id);
-        if (folder === undefined) throw new Error(`Folder ${id} does not exist`);
+        if (folder === undefined)
+          throw new Error(`Folder ${id} does not exist`);
         await saveFolders(updated);
         return folder;
       }),

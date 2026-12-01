@@ -22,9 +22,8 @@ export function makeCaptainItem(
 const NO_FOLDER = "no-folder";
 const NEW_FOLDER = "new-folder";
 
+/** Pinning is bb's own Pin in the same menu, so no item here repeats it. */
 export function captainItems(actions: {
-  pinned: boolean;
-  togglePin: () => void;
   /** The folders to pick from, and the one the captain is in now, if any. */
   folders: readonly CaptainFolder[];
   currentFolderId: string | null;
@@ -35,15 +34,6 @@ export function captainItems(actions: {
   remove: () => void;
 }): PluginThreadActionsInlineItem[] {
   return [
-    {
-      key: "pin-captain",
-      group: GROUPS.organize,
-      action: {
-        label: actions.pinned ? "Unpin captain" : "Pin captain",
-        icon: actions.pinned ? "PinOff" : "Pin",
-        run: actions.togglePin,
-      },
-    },
     {
       key: "move-to-folder",
       group: GROUPS.organize,

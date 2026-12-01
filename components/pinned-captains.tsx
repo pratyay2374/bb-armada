@@ -33,7 +33,7 @@ function PinnedCaptain({
   const tooltip = useProviderTooltip(entry.thread.providerId);
   const dot = attentionDot(entry);
   const [justPinned] = useState(
-    () => Date.now() - (entry.record.pinnedAt ?? 0) < JUST_PINNED_MS,
+    () => Date.now() - (entry.thread.pinnedAt ?? 0) < JUST_PINNED_MS,
   );
   return (
     <li
@@ -65,6 +65,7 @@ function PinnedCaptain({
                 avatar={entry.record.avatar}
                 name={entry.thread.displayTitle}
                 projectId={entry.thread.projectId}
+                providerId={entry.thread.providerId}
               />
               {dot === null ? null : (
                 <span
@@ -75,7 +76,7 @@ function PinnedCaptain({
                 />
               )}
               {entry.status === "working" ? (
-                <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-md bg-sidebar p-0.5">
+                <span className="absolute -bottom-1 -left-1 grid place-items-center rounded-md bg-sidebar p-0.5">
                   <WorkingGlyph status={entry.status} />
                 </span>
               ) : null}
