@@ -25,6 +25,7 @@ export function Dropdown<Id extends string | null>({
   multiselectable = false,
   keepOpen,
   align,
+  chevron = true,
   triggerClassName,
   panelClassName,
   listClassName,
@@ -41,6 +42,8 @@ export function Dropdown<Id extends string | null>({
   /** Whether picking this choice leaves the panel open. */
   keepOpen?: (id: Id) => boolean;
   align: keyof typeof ALIGN;
+  /** Whether a chevron follows the trigger's content; off for an icon-only trigger. */
+  chevron?: boolean;
   triggerClassName?: string;
   panelClassName?: string;
   listClassName?: string;
@@ -83,13 +86,15 @@ export function Dropdown<Id extends string | null>({
         className={triggerClassName}
       >
         {children}
-        <Icon
-          name="ChevronDown"
-          className={cn(
-            "size-3.5 shrink-0 transition-transform",
-            open && "rotate-180",
-          )}
-        />
+        {chevron ? (
+          <Icon
+            name="ChevronDown"
+            className={cn(
+              "size-3.5 shrink-0 transition-transform",
+              open && "rotate-180",
+            )}
+          />
+        ) : null}
       </button>
       {open ? (
         <div

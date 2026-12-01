@@ -8,17 +8,25 @@ import { cn } from "@/lib/utils";
 /** bb's closing context menu hands focus back to the row; the field takes it after. */
 const MENU_CLOSE_REFOCUS_MS = 60;
 
-export function RenameInput({
-  thread,
+/**
+ * An inline name field: Enter or leaving it saves a changed, non-blank name,
+ * Escape keeps the old one. `onDone` runs first, whichever way it ends.
+ */
+export function NameInput({
+  initial,
+  label,
+  maxLength,
+  onSave,
   onDone,
   className,
 }: {
-  thread: PluginSidebarThread;
+  initial: string;
+  label: string;
+  maxLength: number;
+  onSave: (name: string) => void;
   onDone: () => void;
   className?: string;
 }) {
-  const sdk = useSdk();
-  const initial = thread.title ?? thread.displayTitle;
   const [value, setValue] = useState(initial);
   const ref = useRef<HTMLInputElement>(null);
   const finished = useRef(false);
@@ -37,19 +45,15 @@ export function RenameInput({
     const next = value.trim();
     onDone();
     if (!save || next === "" || next === initial) return;
-    sdk.threads
-      .update({ threadId: thread.id, title: next })
-      .catch((cause: unknown) =>
-        toastFailure("Could not rename the thread", cause),
-      );
+    onSave(next);
   };
 
   return (
     <input
       ref={ref}
       value={value}
-      aria-label="Thread title"
-      maxLength={200}
+      aria-label={label}
+      maxLength={maxLength}
       onChange={(event) => setValue(event.target.value)}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
@@ -64,6 +68,34 @@ export function RenameInput({
         LIST_TEXT,
         className,
       )}
+    />
+  );
+}
+
+export function RenameInput({
+  thread,
+  onDone,
+  className,
+}: {
+  thread: PluginSidebarThread;
+  onDone: () => void;
+  className?: string;
+}) {
+  const sdk = useSdk();
+  return (
+    <NameInput
+      initial={thread.title ?? thread.displayTitle}
+      label="Thread title"
+      maxLength={200}
+      onSave={(title) =>
+        sdk.threads
+          .update({ threadId: thread.id, title })
+          .catch((cause: unknown) =>
+            toastFailure("Could not rename the thread", cause),
+          )
+      }
+      onDone={onDone}
+      className={className}
     />
   );
 }
