@@ -297,7 +297,7 @@ export function CaptainsSection({
                       draggable={!reorder.isPending}
                       aria-disabled={reorder.isPending}
                       className={cn(
-                      "pointer-events-auto relative flex size-5 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground opacity-0 group-hover/row:opacity-40 hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
+                      "pointer-events-auto absolute right-1.5 bottom-1.5 flex size-5 cursor-grab items-center justify-center rounded bg-(--row-fill) text-muted-foreground/60 opacity-0 group-hover/row:opacity-100 hover:text-foreground focus-visible:opacity-100 active:cursor-grabbing aria-disabled:cursor-default",
                         FOCUS_RING,
                       )}
                       onDragStart={(event) => {

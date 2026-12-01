@@ -4,7 +4,13 @@ import { useSdk, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 /** A thread's latest assistant message, "" when it has none, read when the thread last changed (its `updatedAt`). */
 type PreviewRead = { stamp: number; text: string };
 
-const oneLine = (preview: string) => preview.replace(/\s+/g, " ").trim();
+/** A preview is the message's Markdown source; a row has room for its words only. */
+const oneLine = (preview: string) =>
+  preview
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`~]+|^\s*(?:#+|>|[-+])\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /**
  * Each thread's latest assistant message as one line, by thread id. A message
