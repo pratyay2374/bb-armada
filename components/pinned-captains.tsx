@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { PluginThreadActionsInlineItem } from "@get-bb/plugin-sdk/app";
 
 import { useProviderTooltip } from "@/hooks/use-provider-tooltip";
@@ -7,6 +8,9 @@ import { cn } from "@/lib/utils";
 import { CaptainTile } from "./captain-tile";
 import { WorkingGlyph } from "./status-mark";
 import { ThreadLink, type OpenThread } from "./thread-link";
+
+/** A tile mounted this soon after its pin is one the user just made, not a page load. */
+const JUST_PINNED_MS = 1000;
 
 /** The dot's colour: the status that needs the user, else unread, else no dot. */
 function attentionDot(entry: CaptainEntry): string | null {
@@ -28,50 +32,61 @@ function PinnedCaptain({
 }) {
   const tooltip = useProviderTooltip(entry.thread.providerId);
   const dot = attentionDot(entry);
+  const [justPinned] = useState(
+    () => Date.now() - (entry.record.pinnedAt ?? 0) < JUST_PINNED_MS,
+  );
   return (
-    <ThreadLink
-      thread={entry.thread}
-      active={active}
-      inline={inline}
-      onOpen={onOpen}
-      className="flex w-[72px] flex-col items-center gap-1 rounded-xl p-1.5"
-      titleClassName={cn(
-        "text-center text-xs",
-        active || entry.thread.isUnread
-          ? "text-foreground"
-          : "text-muted-foreground",
+    <li
+      className={cn(
+        "list-none",
+        justPinned &&
+          "transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none starting:scale-95 starting:opacity-0",
       )}
-      tooltip={tooltip}
     >
-      {({ title }) => (
-        <>
-          <span className="pointer-events-none relative">
-            <CaptainTile
-              size="pin"
-              avatar={entry.record.avatar}
-              name={entry.thread.displayTitle}
-              projectId={entry.thread.projectId}
-            />
-            {dot === null ? null : (
-              <span
-                className={cn(
-                  "absolute -top-0.5 -right-0.5 size-[9px] rounded-full ring-2 ring-sidebar",
-                  dot,
-                )}
+      <ThreadLink
+        thread={entry.thread}
+        active={active}
+        inline={inline}
+        onOpen={onOpen}
+        className="flex w-[72px] flex-col items-center gap-1 rounded-xl p-1.5 transition-[background-color,scale] duration-[120ms,160ms] active:scale-[0.97]"
+        titleClassName={cn(
+          "text-center text-xs",
+          active || entry.thread.isUnread
+            ? "text-foreground"
+            : "text-muted-foreground",
+        )}
+        tooltip={tooltip}
+      >
+        {({ title }) => (
+          <>
+            <span className="pointer-events-none relative">
+              <CaptainTile
+                size="pin"
+                avatar={entry.record.avatar}
+                name={entry.thread.displayTitle}
+                projectId={entry.thread.projectId}
               />
-            )}
-            {entry.status === "working" ? (
-              <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-md bg-sidebar p-0.5">
-                <WorkingGlyph status={entry.status} />
-              </span>
-            ) : null}
-          </span>
-          <span className="pointer-events-none relative flex w-full min-w-0">
-            {title}
-          </span>
-        </>
-      )}
-    </ThreadLink>
+              {dot === null ? null : (
+                <span
+                  className={cn(
+                    "absolute -top-0.5 -right-0.5 size-[9px] rounded-full ring-2 ring-sidebar",
+                    dot,
+                  )}
+                />
+              )}
+              {entry.status === "working" ? (
+                <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-md bg-sidebar p-0.5">
+                  <WorkingGlyph status={entry.status} />
+                </span>
+              ) : null}
+            </span>
+            <span className="pointer-events-none relative flex w-full min-w-0">
+              {title}
+            </span>
+          </>
+        )}
+      </ThreadLink>
+    </li>
   );
 }
 
@@ -92,14 +107,13 @@ export function PinnedCaptains({
       className="m-0 mb-1 flex flex-wrap gap-0.5 px-0.5 py-0"
     >
       {captains.map((entry) => (
-        <li key={entry.thread.id} className="list-none">
-          <PinnedCaptain
-            entry={entry}
-            active={entry.thread.id === activeThreadId}
-            inline={itemsOf(entry)}
-            onOpen={onOpen}
-          />
-        </li>
+        <PinnedCaptain
+          key={entry.thread.id}
+          entry={entry}
+          active={entry.thread.id === activeThreadId}
+          inline={itemsOf(entry)}
+          onOpen={onOpen}
+        />
       ))}
     </ul>
   );

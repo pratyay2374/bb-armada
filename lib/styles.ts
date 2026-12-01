@@ -6,7 +6,7 @@ export const FOCUS_RING =
  * arrive together. It eases out: a slow start reads as lag under the pointer.
  */
 export const HOVER_FADE =
-  "duration-[120ms] ease-out motion-reduce:transition-none";
+  "duration-[120ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none";
 
 const ROW_HOVER = "hover:bg-sidebar-accent/60";
 

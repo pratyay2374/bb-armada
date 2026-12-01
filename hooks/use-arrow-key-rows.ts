@@ -17,7 +17,9 @@ export function useArrowKeyRows(): {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     const anchors = Array.from(
-      ref.current?.querySelectorAll<HTMLElement>(`[${ROW_ANCHOR}]`) ?? [],
+      ref.current?.querySelectorAll<HTMLElement>(
+        `[${ROW_ANCHOR}]:not([inert] *)`,
+      ) ?? [],
     );
     const index = anchors.indexOf(event.target);
     const step = event.key === "ArrowDown" ? 1 : -1;

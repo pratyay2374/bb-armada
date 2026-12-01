@@ -1,8 +1,7 @@
 import type { ThreadEntry } from "@/lib/model";
 import type { RunStart } from "@/lib/run-start";
-import { cn } from "@/lib/utils";
 import { WorkerTime } from "./age";
-import { EASE_OUT } from "./disclosure";
+import { Collapse } from "./collapse";
 import { StatusGlyph } from "./status-mark";
 import { ThreadLink, type OpenThread } from "./thread-link";
 
@@ -21,16 +20,8 @@ export function CaptainWorkers({
   onOpen: OpenThread;
 }) {
   return (
-    <div
-      inert={!open}
-      aria-hidden={!open}
-      className={cn(
-        "grid transition-[grid-template-rows] motion-reduce:transition-none",
-        EASE_OUT,
-        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-      )}
-    >
-      <ul className="m-0 flex min-h-0 flex-col gap-px overflow-hidden p-0">
+    <Collapse open={open}>
+      <ul className="m-0 flex flex-col gap-px p-0">
         {workers.map((entry) => (
           <li key={entry.thread.id} className="list-none first:mt-px">
             <ThreadLink
@@ -57,6 +48,6 @@ export function CaptainWorkers({
           </li>
         ))}
       </ul>
-    </div>
+    </Collapse>
   );
 }

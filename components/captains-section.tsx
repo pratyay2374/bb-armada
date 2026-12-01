@@ -36,6 +36,7 @@ import {
   CaptainFolderHeading,
   EmptyFolderNote,
 } from "./captain-folder-heading";
+import { Collapse } from "./collapse";
 import { CaptainRows, type CaptainRowsShared } from "./captain-rows";
 import type { Choice } from "./choice-list";
 import { Dropdown } from "./dropdown";
@@ -292,16 +293,18 @@ export function CaptainsSection({
                     reorder.setDrag(null);
                   }}
                 />
-                {folder.collapsed ? null : members.length > 0 ? (
-                  <CaptainRows
-                    entries={members}
-                    folderId={folder.id}
-                    label={folder.name}
-                    shared={shared}
-                  />
-                ) : empty ? (
-                  <EmptyFolderNote />
-                ) : null}
+                <Collapse open={!folder.collapsed}>
+                  {members.length > 0 ? (
+                    <CaptainRows
+                      entries={members}
+                      folderId={folder.id}
+                      label={folder.name}
+                      shared={shared}
+                    />
+                  ) : empty ? (
+                    <EmptyFolderNote />
+                  ) : null}
+                </Collapse>
               </div>
             ))}
           </>
