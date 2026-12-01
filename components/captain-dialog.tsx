@@ -493,13 +493,19 @@ export function CaptainDialog({
                     })
                   }
                   className={cn(
-                    "size-5 cursor-pointer rounded-full outline-offset-2 outline-foreground/70 aria-checked:outline-2",
-                    background === "none"
-                      ? "border border-dashed border-muted-foreground/60 bg-[linear-gradient(135deg,transparent_46%,currentColor_46%,currentColor_54%,transparent_54%)] text-muted-foreground/60"
-                      : EMOJI_BACKGROUND[background],
+                    "grid size-6 cursor-pointer place-items-center rounded-full border-[1.5px] border-transparent aria-checked:border-foreground/60",
                     FOCUS_RING,
                   )}
-                />
+                >
+                  <span
+                    className={cn(
+                      "size-[18px] rounded-full",
+                      background === "none"
+                        ? "border border-dashed border-muted-foreground/60 bg-[linear-gradient(135deg,transparent_46%,currentColor_46%,currentColor_54%,transparent_54%)] text-muted-foreground/60"
+                        : EMOJI_BACKGROUND[background],
+                    )}
+                  />
+                </button>
               ))}
             </div>
           ) : null}
