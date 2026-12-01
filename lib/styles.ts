@@ -23,7 +23,6 @@ export const HEADER_ACTION = `grid size-6 shrink-0 cursor-pointer place-items-ce
 
 export const LIST_TEXT = "text-[13px]";
 
-/** Each avatar size states its tile, its emoji and initials text, and its provider badge. */
 export const TILE = {
   compact: {
     tile: "size-7 rounded-[8px]",

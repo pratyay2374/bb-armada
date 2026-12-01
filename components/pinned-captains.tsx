@@ -75,7 +75,6 @@ function PinnedCaptain({
   );
 }
 
-/** Pinned captains as a wrapping row of icon tiles, each a full thread link. */
 export function PinnedCaptains({
   captains,
   activeThreadId,

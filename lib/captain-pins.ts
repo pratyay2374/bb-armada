@@ -1,7 +1,6 @@
 import type { CaptainRecord } from "./captains";
 import type { CaptainEntry } from "./model";
 
-/** A record pinned at `pinnedAt`, or unpinned (the key removed) when null. */
 export function withPin(
   record: CaptainRecord,
   pinnedAt: number | null,
