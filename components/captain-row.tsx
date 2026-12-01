@@ -39,6 +39,7 @@ export function Summary({ counts }: { counts: CaptainCounts }) {
 /**
  * A captain in the deck: avatar, then its name and time over a one-line
  * summary of its tree or its last message, with the grid while working.
+ * The reorder handle takes the time's place on hover, so it never covers text.
  */
 export function CaptainRow({
   entry,
@@ -107,7 +108,12 @@ export function CaptainRow({
                   </button>
                 )}
               </span>
-              {shortcut ?? <Age at={entry.lastActivityAt} />}
+              <span className="group/trailing relative flex min-w-5 shrink-0 items-center justify-end">
+                <span className="flex items-center group-hover/row:invisible group-focus-within/trailing:invisible">
+                  {shortcut ?? <Age at={entry.lastActivityAt} />}
+                </span>
+                {reorderHandle}
+              </span>
             </span>
             <span className="flex h-4 items-center gap-1.5">
               <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs text-muted-foreground">
@@ -118,7 +124,6 @@ export function CaptainRow({
                 )}
               </span>
               <WorkingGlyph status={entry.status} />
-              {reorderHandle}
             </span>
           </span>
         </>
