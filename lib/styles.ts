@@ -23,11 +23,39 @@ export const HEADER_ACTION = `grid size-6 shrink-0 cursor-pointer place-items-ce
 
 export const LIST_TEXT = "text-[13px]";
 
+/** Each avatar size states its tile, its emoji and initials text, and its provider badge. */
 export const TILE = {
-  badge: "size-3.5 rounded-[4px]",
-  row: "size-7 rounded-[8px]",
-  preview: "size-10 rounded-[10px]",
+  compact: {
+    tile: "size-7 rounded-[8px]",
+    emoji: "text-base",
+    initials: "text-2xs",
+    badge: "size-3.5 rounded-[5px]",
+    badgeIcon: "size-[11px]",
+  },
+  row: {
+    tile: "size-[38px] rounded-[10px]",
+    emoji: "text-[21px]",
+    initials: "text-sm",
+    badge: "size-3.5 rounded-[5px]",
+    badgeIcon: "size-[11px]",
+  },
+  pin: {
+    tile: "size-14 rounded-[14px]",
+    emoji: "text-[31px]",
+    initials: "text-xl",
+    badge: "size-4 rounded-[5px]",
+    badgeIcon: "size-[13px]",
+  },
+  preview: {
+    tile: "size-10 rounded-[10px]",
+    emoji: "text-2xl",
+    initials: "text-sm",
+    badge: "size-3.5 rounded-[5px]",
+    badgeIcon: "size-[11px]",
+  },
 } as const;
+
+export const LOGO_BADGE = "size-3.5 rounded-[4px]";
 
 export const SECTION_TEXT = "text-[12px]";
 

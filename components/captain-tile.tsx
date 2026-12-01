@@ -10,19 +10,28 @@ import type { Avatar } from "@/lib/captains";
 import { TILE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
-function ProviderBadge({ providerId }: { providerId: string }) {
+function ProviderBadge({
+  providerId,
+  size,
+}: {
+  providerId: string;
+  size: keyof typeof TILE;
+}) {
   const { providers } = experimental_useProviders();
   const provider = providers.find((candidate) => candidate.id === providerId);
   return (
     <span
       title={`Provider: ${provider?.displayName ?? providerId}`}
-      className="absolute right-px bottom-px grid size-3.5 place-items-center rounded-[5px] border border-black/10 bg-white text-black [color-scheme:light]"
+      className={cn(
+        "absolute right-px bottom-px grid place-items-center border border-black/10 bg-white text-black [color-scheme:light]",
+        TILE[size].badge,
+      )}
     >
       <ProviderIcon
         providerKind="agent"
         provider={provider ?? { id: providerId }}
         aria-label={`Provider: ${provider?.displayName ?? providerId}`}
-        className="size-[11px]"
+        className={TILE[size].badgeIcon}
       />
     </span>
   );
@@ -70,7 +79,7 @@ export function CaptainTile({
     <span
       className={cn(
         "relative block shrink-0 overflow-hidden",
-        TILE[size],
+        TILE[size].tile,
         (showsLogo || avatar.style === "emoji") &&
           "bg-white ring-1 ring-black/10 ring-inset",
         className,
@@ -81,7 +90,7 @@ export function CaptainTile({
           aria-hidden="true"
           className={cn(
             "grid size-full place-items-center leading-none",
-            size === "preview" ? "text-2xl" : "text-base",
+            TILE[size].emoji,
             providerId !== undefined && "pb-1 pr-1",
           )}
         >
@@ -92,7 +101,7 @@ export function CaptainTile({
           aria-hidden="true"
           className={cn(
             "grid size-full place-items-center bg-muted font-medium text-foreground/80",
-            size === "preview" ? "text-sm" : "text-2xs",
+            TILE[size].initials,
             providerId !== undefined && "pb-1 pr-1",
           )}
         >
@@ -106,7 +115,7 @@ export function CaptainTile({
         />
       )}
       {providerId === undefined ? null : (
-        <ProviderBadge providerId={providerId} />
+        <ProviderBadge providerId={providerId} size={size} />
       )}
     </span>
   );

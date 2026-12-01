@@ -1,4 +1,4 @@
-import { TILE } from "@/lib/styles";
+import { LOGO_BADGE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,7 +16,7 @@ export function ProjectLogo({
     <img
       alt=""
       src={src}
-      className={cn("block shrink-0 object-contain", TILE.badge, className)}
+      className={cn("block shrink-0 object-contain", LOGO_BADGE, className)}
     />
   );
 }

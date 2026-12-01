@@ -407,6 +407,7 @@ function CaptainPicker({
               avatar={entry.record.avatar}
               name={entry.thread.displayTitle}
               projectId={entry.thread.projectId}
+              size="compact"
             />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-foreground">
