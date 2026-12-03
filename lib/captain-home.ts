@@ -32,9 +32,13 @@ export function freshHome(name: string, taken: ReadonlySet<string>): string {
 }
 
 const SUPERVISOR_LINE =
-  /^[\s>*_-]*(?:Crew captain|Supervisor)[*_]*:[*_\s]*`?(thr_[A-Za-z0-9_]+)/im;
+  /^[\s>*_-]*(?:Crew captain|Supervisor)[*_]*:[*_\s]*`?(thr_[A-Za-z0-9_]+)?/im;
 
-/** The crew captain a home's backlog names on its `Crew captain:` line, or an older home's `Supervisor:` line. */
+/**
+ * The crew captain a home's backlog names on its first `Crew captain:` line,
+ * or an older home's `Supervisor:` line. `Crew captain: none` names none, so a
+ * stood-down crew captain mentioned further down never counts.
+ */
 export function supervisorIdOf(backlog: string): string | null {
   return SUPERVISOR_LINE.exec(backlog)?.[1] ?? null;
 }

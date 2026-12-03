@@ -23,9 +23,20 @@ one leaves the folder on disk. A captain recorded before per-captain homes has
 no `home` and keeps its project's folder, `~/.bb/captains/<project>/`
 (`homeOf` in `lib/captain-home.ts`).
 
-A captain hands work to a crew captain thread, and the crew captain starts the
-workers. The first line of `backlog.md` names the crew captain
-(`Crew captain: thr_…`, or `Supervisor:` in older homes). Armada reads that line and treats the crew captain as part
+Following firstmate, whenever work is under way a captain runs exactly one
+crew captain thread, however many workers there are, and the workers run
+under it. The crew captain runs a cheaper model than the captain (Sonnet 5.5
+at medium effort on Claude Code) because it only handles worker events, and it
+must forward every finished, failed, or landed task to the captain's
+`outbox.md`. When nothing is left, the captain moves any live workers to
+itself, archives the crew captain, and writes `Crew captain: none`; the next
+worker starts a new one. The moved workers keep a visible parent, since a
+thread under an archived parent would show as a row of its own.
+
+The first `Crew captain:` line of `backlog.md` names the crew captain
+(`Crew captain: thr_…`, or `Supervisor:` in older homes), and `none` names
+none, so a Done entry about an old crew captain never counts
+(`supervisorIdOf` in `lib/captain-home.ts`). Armada reads that line and treats the crew captain as part
 of its captain. Workers count as the captain's own threads in its Crew tab and
 its row's summary, and the crew captain never shows as a row. The sidebar list
 leaves out every thread a captain started. A new crew captain appears within 5 minutes.

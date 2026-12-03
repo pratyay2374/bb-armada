@@ -77,7 +77,7 @@ brings it up. If it gated a task, keep that task parked in Queue with a note.
 - Close a call only with what the user actually said. Move the line to Done
   with their words quoted: `answered "<user's words>"`.
 - Send the user's exact words to whoever holds the worker: the crew captain,
-  as `ANSWER <slug>: "<words>"`, or the worker itself when no crew captain runs.
+  as `ANSWER <slug>: "<words>"`, or the worker itself when no crew captain can run.
   The words get logged in `tasks/<slug>/steers.md`.
 - **"Later"** is an answer too: add `until YYYY-MM-DD` to the line and move it
   to Queue. It comes back on that date.

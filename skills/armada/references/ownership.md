@@ -20,8 +20,9 @@ Crew captain: thr_yyy
 Outbox acked through: <n>
 ```
 
-`crew.md` starts with `Owner: thr_yyy`. The captain writes the first
-two lines of `backlog.md`; the crew captain writes `Owner:`.
+`Crew captain: none` means none is running. `crew.md` starts with
+`Owner: thr_yyy`. The captain writes the first two lines of `backlog.md`; the
+crew captain writes `Owner:`.
 
 ## Live or dead
 
@@ -55,7 +56,8 @@ next turn, and goes read-only by the same rule.
 ## Crew captain: check on every wake
 
 - If `Crew captain:` in `backlog.md` names another live thread, you were
-  replaced. Write nothing and end the turn.
+  replaced; if it says `none`, you were stood down. Write nothing and end the
+  turn.
 - Otherwise the home's crew captain is you. If `Owner:` in `crew.md` is
   missing or names another thread, write
   `Owner: <your id> (took over from <old id>, YYYY-MM-DD)`, leaving out the

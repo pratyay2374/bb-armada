@@ -160,19 +160,21 @@ passed this check.
 
 ## The crew captain
 
-Worker events never go to you. They go to one long-lived crew captain thread,
-which answers worker questions, recovers stuck workers, checks finished work,
-and sends you only what the user must hear. That keeps you free for the
-user.
+Adapted from firstmate: whenever work is under way, exactly one crew captain
+runs, however many workers there are. Worker events go to it, never to you. It
+answers worker questions, recovers stuck workers, checks finished work, and
+sends you only what the user must hear. That keeps you free for the user.
 
-- `backlog.md` names it on its `Crew captain:` line. Before you spawn work, check
-  that thread is live (`references/ownership.md`).
+- `backlog.md` names it on its `Crew captain:` line, or `Crew captain: none`.
+  Before you hand a worker anything, new work or a resumed task, check that
+  thread is live (`references/ownership.md`).
 - If there is none, or it is gone, first look for a live child titled
   `... crew captain` or `... supervisor` in `bb thread list --parent-thread "$BB_THREAD_ID"`
-  and record that one. Otherwise start one in your own environment. On
-  Claude Code, the crew captain runs Opus 5.5 at medium effort on the default
-  tier: `--provider claude-code --model claude-opus-5-5 --reasoning-level medium
-  --service-tier default`. Other providers keep their chosen model:
+  and record that one. Otherwise start one in your own environment. It runs
+  a cheaper model than you: on Claude Code, Sonnet 5.5 at medium effort on the
+  default tier, `--provider claude-code --model claude-sonnet-5-5
+  --reasoning-level medium --service-tier default`. Other providers keep their
+  chosen model:
 
   ```sh
   bb thread spawn --project "$BB_PROJECT_ID" --parent-self \
@@ -187,11 +189,13 @@ user.
   EOF
   ```
 
-  Record its id on the `Crew captain:` line. If you replaced a dead crew captain,
-  move live workers to the new one with
-  `bb thread update <worker> --parent-thread <new>`; it adopts them.
-- Its reports (`READY`, `FINDINGS`, `CALL`, `FAILED`, `LESSON`) are lines in
-  `outbox.md`. A `[crew captain]` message only says one arrived; handle the line.
+  Record its id on the `Crew captain:` line. Move each live worker that should
+  run under it there, a worker you are resuming included, with
+  `bb thread update <worker> --parent-thread <new>`, and send it the `TASK`
+  line; it adopts them.
+- Its reports (`READY`, `FINDINGS`, `LANDED`, `CALL`, `FAILED`, `LESSON`) are
+  lines in `outbox.md`. A `[crew captain]` message only says one arrived;
+  handle the line.
 
   When the user answers a call, send
   `bb thread tell <crew captain> --mode queue 'ANSWER <slug>: "<their words>"'`.
@@ -199,6 +203,10 @@ user.
   same way, quoting the user's exact words.
 - `--parent-notifications stuck` means you hear about the crew captain itself only
   when it fails or blocks. Then retry it, or replace it as above.
+- **Stand it down** when In flight holds only `failed` lines or none and
+  `Outbox acked through:` is the outbox's last line. Move its live children to yourself
+  (`bb thread update <id> --parent-thread "$BB_THREAD_ID"`), archive it, and
+  write `Crew captain: none`. The next worker starts a new one.
 
 ## Running the crew
 
@@ -253,10 +261,13 @@ user.
 6. **Let the crew captain oversee.** Don't answer workers yourself while a
    crew captain is running; one owner per task. If no crew captain can run, parent
    workers to yourself (`--parent-self`) and follow `references/crew-questions.md`.
-7. **Land.** On a `READY` or `FINDINGS` outbox line, read
-   `tasks/<slug>/report.md`, tell the user, add any user calls to Waiting on
-   the user and ask them, and move the line to Done. Then look at Queue again
-   for work whose blockers have cleared.
+7. **Land.** On a `READY`, `FINDINGS`, or `LANDED` outbox line, read
+   `tasks/<slug>/report.md`, tell the user, and add any user calls to Waiting
+   on the user and ask them. A `READY` line stays in In flight as `ready` until
+   its `LANDED` line or the user drops it; then, or on `FINDINGS`, move it to
+   Done.
+   After every outcome line, `FAILED` too, look at Queue again for work whose
+   blockers have cleared, and stand the crew captain down if nothing is left.
 
 ## Talking to the user
 
@@ -335,4 +346,5 @@ call** (every open line in Waiting on the user), **Recently done** (Done in
 After a compaction or `bb thread clear`, before you answer anything, run the
 start-of-turn steps: the ownership check, the three startup files, and the
 outbox lines past the cursor. Then read `bb thread list`, check that the
-crew captain is live, compare In flight with `crew.md`, and carry on.
+crew captain named on `Crew captain:` is live, compare In flight with
+`crew.md`, and carry on.

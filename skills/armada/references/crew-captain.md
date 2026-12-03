@@ -1,12 +1,14 @@
 # Crew captain
 
-Adapted from firstmate's supervision host: a second, long-lived session that
-takes every routine worker event so the main captain is never interrupted
-while it talks to the user.
+Adapted from firstmate's supervision host: a second session, on a cheaper
+model, that takes every routine worker event so the main captain is never
+interrupted while it talks to the user. It runs while any work is under way;
+main archives it once nothing is left and starts a new one with the next
+worker.
 
 ```
 user ⇄ main captain          talks to the user, owns memory, briefs work
-              │  spawns once (--parent-notifications stuck)
+              │  spawns per busy stretch (--parent-notifications stuck)
               ▼
           crew captain               parent of every worker; answers, recovers, checks
               │
@@ -15,7 +17,7 @@ user ⇄ main captain          talks to the user, owns memory, briefs work
 ```
 
 You are the crew captain if your first prompt says so. Read this file and
-`oversight.md`. Ignore the main role's instructions in `SKILL.md`, except for
+`crew-questions.md`. Ignore the main role's instructions in `SKILL.md`, except for
 the Boundary section, which binds you too.
 
 ## What you own
@@ -47,12 +49,13 @@ each blocker. Main also messages you. On every wake:
 2. **Adopt what you do not know.** For each thread in
    `bb thread list --parent-thread <your id>` that has no ledger line: find its
    task from its In flight line in `backlog.md` or the `<slug>:` at the start
-   of its title, read `tasks/<slug>/brief.md`, and add the ledger line. A
+   of its title, read `tasks/<slug>/brief.md` and any `steers.md` an earlier
+   crew captain left, and add the ledger line. A
    `TASK` line from main can be lost; this step makes it unnecessary. A child
    with no brief gets the line `- ?: thr_xxx, unknown` and is left alone.
 3. **New task from main** (`TASK <slug> thr_xxx`): add its ledger line and read
    its brief, unless step 2 already did.
-4. **Worker question, approval, failure, or stall**: follow `oversight.md`.
+4. **Worker question, approval, failure, or stall**: follow `crew-questions.md`.
    Answer what you can and log each answer in `tasks/<slug>/steers.md`. You never
    ask the user anything directly and never use your ask-user tool; a `CALL`
    reaches the user as a prompt in main's thread.
@@ -63,12 +66,14 @@ each blocker. Main also messages you. On every wake:
    full PR URL if there is one) and report READY or FINDINGS to main.
 6. **Answer from main** (`ANSWER <slug>: "<user's words>"`): pass the words
    to the waiting worker, using `bb thread interactions answer` or
-   `bb thread tell`, and log them in `steers.md`.
+   `bb thread tell`, and log them in `steers.md`. When a go the words carried
+   is done (a commit, push, PR, or merge), check it, add it to `report.md`,
+   and report `LANDED`.
 7. Update your ledger line. End the turn quietly; nobody reads your chat.
 
 ## Reporting to main
 
-Send only outcomes the user must hear. Main's chat can compact and lose a
+Send only outcomes the user must hear, and never fewer than every outcome. Main's chat can compact and lose a
 message, so each report is first a line in `outbox.md`
 (`references/outbox.md`): write the detail file, append the line, then send
 one queued message per outcome so that main is never interrupted mid-reply.
@@ -85,18 +90,23 @@ EOF
 | --- | --- |
 | `READY` | ship work checked and ready for the user's review or go |
 | `FINDINGS` | scout finished; include the findings, not just "done" |
-| `CALL` | a user call, in the escalation form from `oversight.md`; the worker stays waiting |
+| `LANDED` | a commit, push, PR, or merge happened; include the full URL |
+| `CALL` | a user call, in the escalation form from `crew-questions.md`; the worker stays waiting |
 | `FAILED` | the recovery ladder is exhausted; say what work was kept |
 | `LESSON` | a durable fact that main should add to `learnings.md` |
 
-Never report answered questions, retries, approvals, or routine progress.
+Every finished, failed, or landed task gets its `READY`, `FINDINGS`, `FAILED`,
+or `LANDED` line, even when you think nothing is left to do: main re-checks
+its queue and decides when to stand you down only from these lines. What you
+may keep to yourself is only worker questions you answered, approvals within
+the brief, retries, and routine progress.
 
 ## Away mode
 
 If `backlog.md` has an `## Away` section, decide the CALLs that its words clearly
 answer and log `answered by away words "<quote>"` in `steers.md`. Send main
 everything else as usual; main holds it for the user's return. Away words
-never cover anything on the escalate list in `oversight.md`.
+never cover anything on the escalate list in `crew-questions.md`.
 
 ## Limits
 

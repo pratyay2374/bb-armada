@@ -23,7 +23,7 @@ deletes one. Each line is one report:
 ```
 
 `<n>` is one more than the last line's number, starting at 1. The detail lives
-with the task: `tasks/<slug>/report.md` for `READY`, `FINDINGS`, and `FAILED`,
+with the task: `tasks/<slug>/report.md` for `READY`, `FINDINGS`, `LANDED`, and `FAILED`,
 and the escalation form in `tasks/<slug>/steers.md` for `CALL`. A `LESSON`
 summary is the learning itself.
 
@@ -53,7 +53,8 @@ handle its outbox line, not the chat text.
 
 | KIND | Handled once |
 | --- | --- |
-| `READY`, `FINDINGS` | the user has been told, from `report.md`, and the In flight line is in Done |
+| `READY` | the user has been told, from `report.md`, and the In flight line says `ready` |
+| `FINDINGS`, `LANDED` | the user has been told, from `report.md`, and the In flight line is in Done |
 | `CALL` | it has a line in Waiting on the user and, unless away, the user has been asked (`captain-calls.md`) |
 | `FAILED` | the user has been told, and the In flight line is marked `failed` |
 | `LESSON` | it is in `learnings.md` |
