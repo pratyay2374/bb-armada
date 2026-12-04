@@ -35,7 +35,7 @@ export function CaptainFolderHeading({
   onDrop,
 }: {
   folder: CaptainFolder;
-  /** The captains in its list: unpinned members within the project filter. */
+  /** The captains in its list: its unpinned members. */
   count: number;
   renaming: boolean;
   /** A dragged captain is over it. */

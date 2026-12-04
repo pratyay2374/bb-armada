@@ -1,7 +1,4 @@
-import {
-  experimental_useRpcMutation,
-  type PluginSidebarProject,
-} from "@get-bb/plugin-sdk/app";
+import { experimental_useRpcMutation } from "@get-bb/plugin-sdk/app";
 import { useMemo, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
@@ -12,12 +9,6 @@ import type { CaptainsRead } from "@/hooks/use-captains";
 import { useFolderActions } from "@/hooks/use-folder-actions";
 import { useRunStarts } from "@/hooks/use-run-starts";
 import { useStoredState } from "@/hooks/use-stored-state";
-import {
-  ALL_CAPTAINS,
-  filterCaptains,
-  parseCaptainFilter,
-  resolveCaptainFilter,
-} from "@/lib/captain-filter";
 import {
   foldersInView,
   groupByFolder,
@@ -31,7 +22,6 @@ import { rpcContract } from "@/lib/rpc";
 import { HEADER_ACTION } from "@/lib/styles";
 import { toastFailure } from "@/lib/toast";
 import type { CaptainDialogState } from "./captain-dialog";
-import { CaptainFilters } from "./captain-filters";
 import {
   CaptainFolderHeading,
   EmptyFolderNote,
@@ -63,9 +53,8 @@ const isActiveWorker = (entry: ThreadEntry) =>
  */
 export function CaptainsSection({
   status,
-  captains: allCaptains,
+  captains,
   threads,
-  projects,
   activeThreadId,
   onOpen,
   onDialog,
@@ -74,18 +63,10 @@ export function CaptainsSection({
   captains: readonly CaptainEntry[];
   /** Every active thread, of which a captain's working and waiting workers nest under it. */
   threads: readonly ThreadEntry[];
-  projects: readonly PluginSidebarProject[];
   activeThreadId: string | null;
   onOpen: OpenThread;
   onDialog: (state: CaptainDialogState) => void;
 }) {
-  const [storedFilter, setFilter] = useStoredState(
-    "armada/captain-filter",
-    parseCaptainFilter,
-    ALL_CAPTAINS,
-  );
-  const filter = resolveCaptainFilter(allCaptains, storedFilter);
-  const captains = filterCaptains(allCaptains, filter);
   const { pinned, rest } = splitPinned(captains);
   const foldersRead = useCaptainFolders();
   const folders =
@@ -93,7 +74,7 @@ export function CaptainsSection({
   const folderActions = useFolderActions();
   const [renaming, setRenaming] = useState<string | null>(null);
   const { ungrouped, groups } = groupByFolder(rest, folders);
-  const views = foldersInView(groups, captains, filter.length === 0);
+  const views = foldersInView(groups, captains);
   const lists: PlacementList[] = [
     { folderId: null, entries: ungrouped },
     ...views.map(({ folder, captains: entries }) => ({
@@ -134,10 +115,7 @@ export function CaptainsSection({
     },
   });
   const reorder = useCaptainReorder(lists, folderActions, rest);
-  /** From the header, a new folder holds no captain yet, so a project filter would hide it. */
   const startFolder = (withThreadId?: string) => {
-    if (withThreadId === undefined && filter.length > 0)
-      setFilter(ALL_CAPTAINS);
     setRenaming(folderActions.create({ with: withThreadId }));
   };
 
@@ -179,16 +157,6 @@ export function CaptainsSection({
 
   return (
     <section className="flex min-w-0 flex-col gap-1">
-      <CaptainFilters
-        captains={allCaptains}
-        projects={projects}
-        value={filter}
-        onChange={(next) => {
-          reorder.keyboardHandle.current = null;
-          reorder.setDrag(null);
-          setFilter(resolveCaptainFilter(allCaptains, next));
-        }}
-      />
       <SectionHeader
         title="Captains"
         count={status === "ready" ? captains.length : undefined}
@@ -226,11 +194,7 @@ export function CaptainsSection({
         ) : (
           <>
             {captains.length === 0 ? (
-              <Note>
-                {allCaptains.length === 0
-                  ? "Start a captain to run a project from one chat."
-                  : "No captains in this project."}
-              </Note>
+              <Note>Start a captain to run a project from one chat.</Note>
             ) : null}
             {ungrouped.length === 0 ? null : (
               <CaptainRows

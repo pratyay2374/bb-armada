@@ -105,22 +105,21 @@ export function groupByFolder(
 }
 
 export type FolderView = FolderGroup & {
-  /** No captain of any kind, pinned or not, is in it within the filter. */
+  /** No captain of any kind, pinned or not, is in it. */
   empty: boolean;
 };
 
 /**
- * Folders are global, so with every project showing all of them stay, empty
- * ones too. With a project picked only folders holding one of its captains
- * stay, pinned ones counting; `inView` is every captain the filter keeps.
+ * Every folder stays, empty ones too, each marked empty when none of
+ * `captains`, pinned ones counting, is in it.
  */
 export function foldersInView(
   groups: readonly FolderGroup[],
-  inView: readonly CaptainEntry[],
-  allProjects: boolean,
+  captains: readonly CaptainEntry[],
 ): FolderView[] {
-  const used = new Set(inView.map((entry) => entry.record.folderId));
-  return groups
-    .map((group) => ({ ...group, empty: !used.has(group.folder.id) }))
-    .filter((view) => allProjects || !view.empty);
+  const used = new Set(captains.map((entry) => entry.record.folderId));
+  return groups.map((group) => ({
+    ...group,
+    empty: !used.has(group.folder.id),
+  }));
 }
