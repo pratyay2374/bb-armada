@@ -72,9 +72,9 @@ describe("foldersInView", () => {
     folder("z"),
   ]);
 
-  it("keeps every folder, empty ones too, when every project shows", () => {
+  it("keeps every folder, empty ones too, a pinned captain counting", () => {
     expect(
-      foldersInView(groups, inView, true).map((view) => [
+      foldersInView(groups, inView).map((view) => [
         view.folder.id,
         view.empty,
       ]),
@@ -83,12 +83,6 @@ describe("foldersInView", () => {
       ["y", false],
       ["z", true],
     ]);
-  });
-
-  it("keeps only folders with a captain in view once a project is picked, a pinned one counting", () => {
-    expect(
-      foldersInView(groups, inView, false).map((view) => view.folder.id),
-    ).toEqual(["x", "y"]);
   });
 });
 
